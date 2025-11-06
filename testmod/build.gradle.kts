@@ -134,12 +134,6 @@ kotlin {
     jvmToolchain(21)
 }
 
-dependencies {
-    compileOnly(kotlin("reflect"))
-
-    implementation(projects.klib)
-}
-
 tasks.named<GenerateStubApi>("createCommonApiStub") {
     excludes.add(projects.klib.group!!)
 }

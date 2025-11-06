@@ -72,8 +72,6 @@ cloche {
             api(libs.kotlinx.serialization.nbt)
 
             api(compose.dependencies.runtime)
-
-//            modApi(libs.architectury.common)
         }
     }
 
@@ -124,10 +122,6 @@ cloche {
             modImplementation(libs.architectury.fabric)
         }
     }
-}
-
-dependencies {
-    compileOnly(kotlin("reflect"))
 }
 
 kotlin {
