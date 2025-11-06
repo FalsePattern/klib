@@ -1,6 +1,11 @@
 @file:Suppress("UnstableApiUsage")
 
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+
 plugins {
+    idea
+
     alias(libs.plugins.cloche)
 
     kotlin("jvm")
@@ -16,6 +21,9 @@ repositories {
 
     mavenCentral()
     google()
+
+    maven("https://thedarkcolour.github.io/KotlinForForge/") { name = "KFF" }
+    maven("https://maven.architectury.dev/") { name = "Architectury " }
 
     cloche {
         main()
@@ -55,8 +63,17 @@ cloche {
 
     common {
         dependencies {
+            compileOnly(libs.kotlin.stdlib)
+            compileOnly(libs.kotlinx.serialization.asProvider())
+
+            compileOnlyApi(libs.kotlinx.serialization.json)
             compileOnlyApi(libs.kotlinx.serialization.cbor)
-            compileOnlyApi(compose.dependencies.runtime)
+
+            api(libs.kotlinx.serialization.nbt)
+
+            api(compose.dependencies.runtime)
+
+//            modApi(libs.architectury.common)
         }
     }
 
@@ -68,7 +85,14 @@ cloche {
         }
 
         dependencies {
+            modImplementation(stripIncludes(libs.kotlin.neoforge))
+            modImplementation(libs.architectury.neoforge)
+
+            legacyClasspath(dependencies.kotlin("reflect").toString())
+
             legacyClasspath(libs.kotlinx.serialization.cbor)
+            legacyClasspath(libs.kotlinx.serialization.nbt)
+
             legacyClasspath(compose.dependencies.runtime)
         }
     }
@@ -83,6 +107,10 @@ cloche {
                 value = "xyz.milosworks.klib.fabric.KLibFabric"
                 adapter = "kotlin"
             }
+            entrypoint("client") {
+                value = "xyz.milosworks.klib.fabric.KLibFabric"
+                adapter = "kotlin"
+            }
 
             dependency("fabric-language-kotlin", libs.versions.kotlin.fabric.get())
         }
@@ -90,20 +118,24 @@ cloche {
         dependencies {
             fabricApi(libs.versions.fabric.api.get())
 
-            // This contains cbor
+            // This contains stdlib, serialization, json and cbor
             modImplementation(libs.kotlin.fabric)
 
-            implementation(compose.dependencies.runtime)
-        }
-    }
-
-    targets.all {
-        runs {
-            client()
+            modImplementation(libs.architectury.fabric)
         }
     }
 }
 
+dependencies {
+    compileOnly(kotlin("reflect"))
+}
+
 kotlin {
     jvmToolchain(21)
+}
+
+tasks.withType<KotlinCompile> {
+    compilerOptions {
+        optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
+    }
 }

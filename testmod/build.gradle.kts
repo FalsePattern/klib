@@ -1,13 +1,20 @@
 @file:Suppress("UnstableApiUsage")
 
+import net.msrandom.stubs.GenerateStubApi
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+
 plugins {
     idea
 
-    kotlin("jvm")
-
     alias(libs.plugins.cloche)
 
+    kotlin("jvm")
+
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.compose)
+
+    alias(libs.plugins.compose)
 }
 
 repositories {
@@ -15,6 +22,10 @@ repositories {
 
     mavenCentral()
     google()
+
+    maven("https://maven.terraformersmc.com/") { name = "Terraformers" }
+    maven("https://thedarkcolour.github.io/KotlinForForge/") { name = "KFF" }
+    maven("https://maven.architectury.dev/") { name = "Architectury " }
 
     cloche {
         main()
@@ -54,7 +65,17 @@ cloche {
 
     common {
         dependencies {
-            implementation(projects.klib)
+            compileOnly(libs.kotlin.stdlib)
+            compileOnly(libs.kotlinx.serialization.asProvider())
+
+            compileOnlyApi(libs.kotlinx.serialization.json)
+            compileOnlyApi(libs.kotlinx.serialization.cbor)
+
+            api(libs.kotlinx.serialization.nbt)
+
+            api(compose.dependencies.runtime)
+
+            modImplementation(projects.klib)
         }
     }
 
@@ -62,7 +83,16 @@ cloche {
         loaderVersion = libs.versions.neoforge.loader.get()
 
         dependencies {
-            legacyClasspath(libs.kotlin.stdlib)
+            modImplementation(stripIncludes(libs.kotlin.neoforge))
+            modImplementation(libs.architectury.neoforge)
+
+            legacyClasspath(dependencies.kotlin("reflect").toString())
+
+            legacyClasspath(libs.kotlinx.serialization.json)
+            legacyClasspath(libs.kotlinx.serialization.cbor)
+            legacyClasspath(libs.kotlinx.serialization.nbt)
+
+            legacyClasspath(compose.dependencies.runtime)
         }
     }
 
@@ -76,22 +106,46 @@ cloche {
                 value = "xyz.milosworks.ktest.fabric.KTestFabric"
                 adapter = "kotlin"
             }
+            entrypoint("client") {
+                value = "xyz.milosworks.ktest.fabric.KTestFabric"
+                adapter = "kotlin"
+            }
         }
 
         dependencies {
             fabricApi(libs.versions.fabric.api.get())
-
             modImplementation(libs.kotlin.fabric)
+            modImplementation(libs.architectury.fabric)
+
+            modImplementation("com.terraformersmc:modmenu:11.0.3")
         }
     }
 
     targets.all {
         runs {
-            client()
+            client {
+                arguments.addAll("--username", "Vyrek_", "--quickPlaySingleplayer", "Test")
+            }
         }
     }
 }
 
 kotlin {
     jvmToolchain(21)
+}
+
+dependencies {
+    compileOnly(kotlin("reflect"))
+
+    implementation(projects.klib)
+}
+
+tasks.named<GenerateStubApi>("createCommonApiStub") {
+    excludes.add(projects.klib.group!!)
+}
+
+tasks.withType<KotlinCompile> {
+    compilerOptions {
+        optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
+    }
 }

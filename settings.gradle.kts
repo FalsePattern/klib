@@ -14,4 +14,5 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "KLib"
 
-include(":klib", ":testmod")
+include(":klib")
+include(":testmod")
